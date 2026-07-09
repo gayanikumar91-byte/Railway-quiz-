@@ -1,0 +1,248 @@
+<!DOCTYPE html>
+<html lang="hi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Railway Group D Practice Quiz</title>
+    <style>
+        * {
+            box-sizing: border-box;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            margin: 0;
+            padding: 0;
+        }
+        body {
+            background-color: #f4f7f6;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+            padding: 20px;
+        }
+        .quiz-container {
+            background-color: #ffffff;
+            border-radius: 10px;
+            box-shadow: 0 4px 10px rgba(0, 0, 0, 0.1);
+            max-width: 600px;
+            width: 100%;
+            padding: 30px;
+        }
+        h1 {
+            text-align: center;
+            color: #0056b3;
+            margin-bottom: 20px;
+            font-size: 24px;
+            border-bottom: 2px solid #f4f7f6;
+            padding-bottom: 10px;
+        }
+        .question {
+            font-size: 18px;
+            font-weight: 600;
+            margin-bottom: 20px;
+            color: #333;
+        }
+        .options-container {
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+        }
+        .option-btn {
+            background-color: #f8f9fa;
+            border: 2px solid #e9ecef;
+            border-radius: 6px;
+            padding: 12px 15px;
+            font-size: 16px;
+            text-align: left;
+            cursor: pointer;
+            transition: all 0.2s ease;
+        }
+        .option-btn:hover {
+            background-color: #e2e6ea;
+            border-color: #dae0e5;
+        }
+        .correct {
+            background-color: #28a745 !important;
+            color: white;
+            border-color: #28a745 !important;
+        }
+        .wrong {
+            background-color: #dc3545 !important;
+            color: white;
+            border-color: #dc3545 !important;
+        }
+        .footer {
+            margin-top: 25px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+        .score-track {
+            font-size: 16px;
+            font-weight: bold;
+            color: #6c757d;
+        }
+        .next-btn {
+            background-color: #007bff;
+            color: white;
+            border: none;
+            padding: 10px 20px;
+            font-size: 16px;
+            border-radius: 5px;
+            cursor: pointer;
+            display: none;
+        }
+        .next-btn:hover {
+            background-color: #0056b3;
+        }
+        .result-screen {
+            text-align: center;
+        }
+        .result-screen h2 {
+            color: #28a745;
+            margin-bottom: 15px;
+        }
+        .restart-btn {
+            background-color: #28a745;
+            color: white;
+            border: none;
+            padding: 12px 25px;
+            font-size: 16px;
+            border-radius: 5px;
+            cursor: pointer;
+            margin-top: 20px;
+        }
+    </style>
+</head>
+<body>
+
+<div class="quiz-container" id="quiz-box">
+    <h1>Railway Group D Mock Quiz</h1>
+    <div id="quiz-body">
+        <div class="question" id="question-text">Question text goes here...</div>
+        <div class="options-container" id="options-box">
+            <!-- Options will be injected here by JS -->
+        </div>
+        <div class="footer">
+            <span class="score-track" id="progress">Question 1 of 5</span>
+            <button class="next-btn" id="next-button" onclick="nextQuestion()">Next Question</button>
+        </div>
+    </div>
+    <div id="result-body" class="result-screen" style="display: none;">
+        <h2>Quiz Completed!</h2>
+        <p style="font-size: 18px; margin-bottom: 10px;">Aapka Total Score:</p>
+        <h1 id="final-score" style="font-size: 48px; color: #333;">0 / 0</h1>
+        <button class="restart-btn" onclick="restartQuiz()">Fir se Shuru Karein</button>
+    </div>
+</div>
+
+<script>
+    // Quiz ke Questions aur Answers (Aap yahan aur questions add kar sakte hain)
+    const quizData = [
+        {
+            question: "1. Bharat me sabse pehli train kab chali thi?",
+            options: ["1853", "1850", "1901", "1875"],
+            answer: "1853"
+        },
+        {
+            question: "2. Kiske shasankal me pehli railway line shuru ki gayi thi?",
+            options: ["Lord Curzon", "Lord Dalhousie", "Lord Bentinck", "Lord Canning"],
+            answer: "Lord Dalhousie"
+        },
+        {
+            question: "3. 'Work is Worship' (Karya hi Puja hai) kis railway zone ka slogan hai?",
+            options: ["Northern Railway", "South Eastern Railway", "Central Railway", "Eastern Railway"],
+            answer: "South Eastern Railway"
+        },
+        {
+            question: "4. Bharat ki sabse tez chalne wali train konsi hai?",
+            options: ["Rajdhani Express", "Shatabdi Express", "Vande Bharat Express", "Gatimaan Express"],
+            answer: "Vande Bharat Express"
+        },
+        {
+            question: "5. Railway Board ki sthapna kab ki gayi thi?",
+            options: ["1905", "1947", "1950", "1890"],
+            answer: "1905"
+        }
+    ];
+
+    let currentQuestionIndex = 0;
+    let score = 0;
+
+    const questionText = document.getElementById("question-text");
+    const optionsBox = document.getElementById("options-box");
+    const progressText = document.getElementById("progress");
+    const nextButton = document.getElementById("next-button");
+    const quizBody = document.getElementById("quiz-body");
+    const resultBody = document.getElementById("result-body");
+    const finalScore = document.getElementById("final-score");
+
+    function loadQuestion() {
+        resetState();
+        let currentQuestion = quizData[currentQuestionIndex];
+        questionText.innerText = currentQuestion.question;
+        progressText.innerText = `Question ${currentQuestionIndex + 1} of ${quizData.length}`;
+
+        currentQuestion.options.forEach(option => {
+            const button = document.createElement("button");
+            button.innerText = option;
+            button.classList.add("option-btn");
+            button.addEventListener("click", () => selectOption(button, currentQuestion.answer));
+            optionsBox.appendChild(button);
+        });
+    }
+
+    function resetState() {
+        nextButton.style.display = "none";
+        optionsBox.innerHTML = "";
+    }
+
+    function selectOption(selectedBtn, correctAnswer) {
+        const allButtons = optionsBox.querySelectorAll(".option-btn");
+        
+        // Disable all buttons after selection
+        allButtons.forEach(btn => btn.disabled = true);
+
+        if (selectedBtn.innerText === correctAnswer) {
+            selectedBtn.classList.add("correct");
+            score++;
+        } else {
+            selectedBtn.classList.add("wrong");
+            // Show correct answer automatically
+            allButtons.forEach(btn => {
+                if (btn.innerText === correctAnswer) {
+                    btn.classList.add("correct");
+                }
+            });
+        }
+        nextButton.style.display = "block";
+    }
+
+    function nextQuestion() {
+        currentQuestionIndex++;
+        if (currentQuestionIndex < quizData.length) {
+            loadQuestion();
+        } else {
+            showResults();
+        }
+    }
+
+    function showResults() {
+        quizBody.style.display = "none";
+        resultBody.style.display = "block";
+        finalScore.innerText = `${score} / ${quizData.length}`;
+    }
+
+    function restartQuiz() {
+        currentQuestionIndex = 0;
+        score = 0;
+        resultBody.style.display = "none";
+        quizBody.style.display = "block";
+        loadQuestion();
+    }
+
+    // Initial load
+    loadQuestion();
+</script>
+
+</body>
+</html>
